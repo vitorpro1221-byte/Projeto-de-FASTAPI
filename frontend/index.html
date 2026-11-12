@@ -1,0 +1,43 @@
+<!DOCTYPE HTML>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Minhas Tarefas</title>
+</head>
+
+<body>
+    <button id="botao">Carregar Tarefas</button>
+    <ul id="lista-tarefas"></ul>
+    <script>
+        const botao = document.getElementById('botao');
+        const lista = document.getElementById('lista-tarefas');
+        botao.addEventListener('click', () => {
+            fetch('http://127.0.0.1:8000/tarefas')
+                .then(r => r.json())
+                .then(dados => {
+                    lista.textContent = ''; if (dados.length === 0) { const tarefa = document.createElement('li'); tarefa.textContent = 'Nenhuma Tarefa Encontrada'; lista.appendChild(tarefa); } else {    // o textContent esta limpando a lista de tarefas para não duplicar as tarefas, e o if esta verificando se o tamanho do array e 0 se for ele cria um li com o texto nenhuma tarefa encontrada, se não ele faz um forEach para percorrer cada tarefa que esta vindo do backend
+                        dados.forEach(d => {                                                         // aqui estou  fazendo um forEach para percorrer cada tarefa que esta vindo do backend
+                            const tarefa = document.createElement('li'); // aqui cria o elemento li pra cada tarefa
+                            let status; // aqui estou criando uma variavel para verificar se a tarefa esta concluida ou não
+                            if (d.concluida === false) { status = `⬜` } else { status = `✅` }   // aqui estou verificando se o status e false ou true se for false coloca o branco se for true coloca o positivo
+                            tarefa.textContent = `${d.id} - ${d.titulo} - ${d.descricao} - ${status}`; // aqui estou adicionando o texto do li com os dados da tarefa
+                            lista.appendChild(tarefa); // aqui a li esta adiciando a ul chamada lista cada tarefa que dados tem.
+                        }
+                        )
+                    }
+                }
+                )
+
+
+                .catch(erro => console.error(erro)
+
+
+
+                )
+        }
+        );
+    </script>
+</body>
+
+</html>

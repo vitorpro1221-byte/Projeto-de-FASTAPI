@@ -17,6 +17,13 @@ class TarefaCreate(SQLModel):
     descricao: str = ""
     concluida: bool = False
 
+    @field_validator("titulo", mode="after")
+    @classmethod
+    def rejeitar_string_vazio(cls, value: str,) -> str:
+        if value.strip() == "":
+            raise ValueError("Titulo não pode ser vazio")
+        return value
+    
 class TarefaUpdate(SQLModel):
     titulo: str | None = None
     descricao: str | None = None
@@ -27,6 +34,8 @@ class TarefaUpdate(SQLModel):
     def rejeitar_null(cls, value: str | bool | None, info: ValidationInfo) -> str | bool:
         if value is None:
             raise ValueError(f"{info.field_name} não pode ser nulo")
+        if isinstance(value, str) and info.field_name == "titulo" and value.strip() == "":
+            raise ValueError(f"{info.field_name} não pode ser vazio")
         return value
     
 class TarefaPublic(SQLModel):
@@ -43,7 +52,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-@app.post("/tarefas", status_code=201)
+@app.post("/tarefas", status_code=201, response_model=TarefaPublic)
 def criar_tarefa(tarefa_criar: TarefaCreate):
     tarefa_criada = Tarefa(**tarefa_criar.model_dump())
     with Session(engine) as session:
@@ -52,7 +61,7 @@ def criar_tarefa(tarefa_criar: TarefaCreate):
         session.refresh(tarefa_criada)
     return tarefa_criada
 
-@app.get("/tarefas")
+@app.get("/tarefas", response_model=list[TarefaPublic])
 def listar_tarefas():
     with Session(engine) as session:
         pedido = select(Tarefa)
@@ -60,7 +69,7 @@ def listar_tarefas():
         todas_tarefas = resultado.all()
     return todas_tarefas
 
-@app.get("/tarefas/{tarefa_id}")
+@app.get("/tarefas/{tarefa_id}", response_model=TarefaPublic)
 def obter_tarefa(tarefa_id: int):
     with Session(engine) as session:
         tarefa = session.get(Tarefa, tarefa_id)
