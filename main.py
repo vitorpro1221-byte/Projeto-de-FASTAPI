@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from sqlmodel import SQLModel, Field, create_engine, Session, select
 from contextlib import asynccontextmanager
 from pydantic import field_validator, ValidationInfo
+from fastapi.middleware.cors import CORSMiddleware
 
 sqlite_url = "sqlite:///tarefas.db"
 engine = create_engine(sqlite_url)
@@ -51,6 +52,14 @@ async def lifespan(app: FastAPI):
     # Aqui você pode adicionar código para executar quando a aplicação for encerrada, se necessário.
 
 app = FastAPI(lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],  # Substitua pelo domínio do seu front-end 
+    allow_methods=["GET", "POST", "PUT"], # importante nunca usa o curinga sempre defina os metodos que quer permitir
+    allow_credentials=True,
+    allow_headers=["Content-Type", "Authorization"]
+)
 
 @app.post("/tarefas", status_code=201, response_model=TarefaPublic)
 def criar_tarefa(tarefa_criar: TarefaCreate):
